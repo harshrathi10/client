@@ -24,7 +24,14 @@ const EmailForm = () => {
 
     if (window.CheckCaptcha && window.CheckCaptcha()) {
       const token = window.CyberSiaraToken;
-      console.log('Token:', token);
+      console.log('Token from window:', token);
+
+      if (!token) {
+        alert('Error: Token is missing from window.CyberSiaraToken!');
+        return;
+      }
+
+      alert(`Token generated: ${token.substring(0, 10)}... (sending to server)`);
 
       try {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/captcha/validate`, {
@@ -55,10 +62,19 @@ const EmailForm = () => {
   }
 
   useEffect(() => {
-    const publicKey = "3SOeRPbOI7QKK96M3TQ1VGSxdwJQS8O8";
-    if (window.InitCaptcha) {
-      window.InitCaptcha(publicKey);
-    }
+    const publicKey = import.meta.env.VITE_CYBERSIARA_PUBLIC_KEY;
+
+    const initPayload = () => {
+      if (window.InitCaptcha) {
+        console.log("Initializing Captcha...");
+        window.InitCaptcha(publicKey);
+      } else {
+        console.log("InitCaptcha not found yet, retrying...");
+        setTimeout(initPayload, 500);
+      }
+    };
+
+    initPayload();
   }, []);
 
   return (
